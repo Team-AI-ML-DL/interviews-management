@@ -1,0 +1,417 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+:root {
+  --background: #0a0b10;
+  --foreground: #e2e8f0;
+  --sidebar-width: 260px;
+  --sidebar-collapsed: 72px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* ─── Accent color remapping ────────────────────────────── */
+/* Remap every --color-indigo-* to the chosen accent palette.
+   Tailwind v4 generates utilities as var(--color-indigo-*) so
+   overriding the variables here changes every indigo class globally. */
+
+[data-accent="blue"] {
+  --color-indigo-50: var(--color-blue-50);
+  --color-indigo-100: var(--color-blue-100);
+  --color-indigo-200: var(--color-blue-200);
+  --color-indigo-300: var(--color-blue-300);
+  --color-indigo-400: var(--color-blue-400);
+  --color-indigo-500: var(--color-blue-500);
+  --color-indigo-600: var(--color-blue-600);
+  --color-indigo-700: var(--color-blue-700);
+  --color-indigo-800: var(--color-blue-800);
+  --color-indigo-900: var(--color-blue-900);
+  --color-indigo-950: var(--color-blue-950);
+}
+[data-accent="violet"] {
+  --color-indigo-50: var(--color-violet-50);
+  --color-indigo-100: var(--color-violet-100);
+  --color-indigo-200: var(--color-violet-200);
+  --color-indigo-300: var(--color-violet-300);
+  --color-indigo-400: var(--color-violet-400);
+  --color-indigo-500: var(--color-violet-500);
+  --color-indigo-600: var(--color-violet-600);
+  --color-indigo-700: var(--color-violet-700);
+  --color-indigo-800: var(--color-violet-800);
+  --color-indigo-900: var(--color-violet-900);
+  --color-indigo-950: var(--color-violet-950);
+}
+[data-accent="rose"] {
+  --color-indigo-50: var(--color-rose-50);
+  --color-indigo-100: var(--color-rose-100);
+  --color-indigo-200: var(--color-rose-200);
+  --color-indigo-300: var(--color-rose-300);
+  --color-indigo-400: var(--color-rose-400);
+  --color-indigo-500: var(--color-rose-500);
+  --color-indigo-600: var(--color-rose-600);
+  --color-indigo-700: var(--color-rose-700);
+  --color-indigo-800: var(--color-rose-800);
+  --color-indigo-900: var(--color-rose-900);
+  --color-indigo-950: var(--color-rose-950);
+}
+[data-accent="emerald"] {
+  --color-indigo-50: var(--color-emerald-50);
+  --color-indigo-100: var(--color-emerald-100);
+  --color-indigo-200: var(--color-emerald-200);
+  --color-indigo-300: var(--color-emerald-300);
+  --color-indigo-400: var(--color-emerald-400);
+  --color-indigo-500: var(--color-emerald-500);
+  --color-indigo-600: var(--color-emerald-600);
+  --color-indigo-700: var(--color-emerald-700);
+  --color-indigo-800: var(--color-emerald-800);
+  --color-indigo-900: var(--color-emerald-900);
+  --color-indigo-950: var(--color-emerald-950);
+}
+[data-accent="amber"] {
+  --color-indigo-50: var(--color-amber-50);
+  --color-indigo-100: var(--color-amber-100);
+  --color-indigo-200: var(--color-amber-200);
+  --color-indigo-300: var(--color-amber-300);
+  --color-indigo-400: var(--color-amber-400);
+  --color-indigo-500: var(--color-amber-500);
+  --color-indigo-600: var(--color-amber-600);
+  --color-indigo-700: var(--color-amber-700);
+  --color-indigo-800: var(--color-amber-800);
+  --color-indigo-900: var(--color-amber-900);
+  --color-indigo-950: var(--color-amber-950);
+}
+[data-accent="teal"] {
+  --color-indigo-50: var(--color-teal-50);
+  --color-indigo-100: var(--color-teal-100);
+  --color-indigo-200: var(--color-teal-200);
+  --color-indigo-300: var(--color-teal-300);
+  --color-indigo-400: var(--color-teal-400);
+  --color-indigo-500: var(--color-teal-500);
+  --color-indigo-600: var(--color-teal-600);
+  --color-indigo-700: var(--color-teal-700);
+  --color-indigo-800: var(--color-teal-800);
+  --color-indigo-900: var(--color-teal-900);
+  --color-indigo-950: var(--color-teal-950);
+}
+[data-accent="cyan"] {
+  --color-indigo-50: var(--color-cyan-50);
+  --color-indigo-100: var(--color-cyan-100);
+  --color-indigo-200: var(--color-cyan-200);
+  --color-indigo-300: var(--color-cyan-300);
+  --color-indigo-400: var(--color-cyan-400);
+  --color-indigo-500: var(--color-cyan-500);
+  --color-indigo-600: var(--color-cyan-600);
+  --color-indigo-700: var(--color-cyan-700);
+  --color-indigo-800: var(--color-cyan-800);
+  --color-indigo-900: var(--color-cyan-900);
+  --color-indigo-950: var(--color-cyan-950);
+}
+[data-accent="orange"] {
+  --color-indigo-50: var(--color-orange-50);
+  --color-indigo-100: var(--color-orange-100);
+  --color-indigo-200: var(--color-orange-200);
+  --color-indigo-300: var(--color-orange-300);
+  --color-indigo-400: var(--color-orange-400);
+  --color-indigo-500: var(--color-orange-500);
+  --color-indigo-600: var(--color-orange-600);
+  --color-indigo-700: var(--color-orange-700);
+  --color-indigo-800: var(--color-orange-800);
+  --color-indigo-900: var(--color-orange-900);
+  --color-indigo-950: var(--color-orange-950);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ─── Entrance animations (replaces tailwindcss-animate) ─── */
+@keyframes entrance-zoom {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1);    }
+}
+@keyframes entrance-slide {
+  from { opacity: 0; transform: translateY(1.5rem); }
+  to   { opacity: 1; transform: translateY(0);      }
+}
+@keyframes entrance-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes entrance-slide-from-right {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Used by broadcast popup wrapper and modal panel */
+.entrance-zoom         { animation: entrance-zoom             0.25s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.entrance-slide        { animation: entrance-slide            0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.entrance-fade         { animation: entrance-fade             0.4s  ease-out                       both; }
+.entrance-slide-right  { animation: entrance-slide-from-right 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* ─── Animations ───────────────────────────────────────── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12); }
+}
+
+@keyframes float-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-shimmer {
+  background-size: 200% auto;
+  animation: shimmer 2.5s linear infinite;
+}
+
+.animate-float-up {
+  animation: float-up 0.35s ease-out forwards;
+}
+
+.input-focus-glow:focus-within {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.avatar-glow {
+  animation: glow-pulse 2.4s ease-in-out infinite;
+}
+
+/* ─── Wizard theme (Jarvis) ──────────────────────────────── */
+@keyframes wizard-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 70, 239, 0); }
+  50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.16); }
+}
+.wizard-avatar-glow {
+  animation: wizard-glow-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes wizard-twinkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+}
+.wizard-twinkle {
+  animation: wizard-twinkle 1.9s ease-in-out infinite;
+}
+
+/* ─── Chat typing indicator (Jarvis) ──────────────────────── */
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgb(192 38 211);
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.2s ease-out;
+}
+
+/* Stagger children animation */
+.stagger-children > * {
+  opacity: 0;
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 60ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 120ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 180ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 240ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 300ms; }
+
+
+/* ─── Magical / Harry Potter auth theme ─────────────────── */
+/* Used by the login, forgot-password, reset-password and
+   change-password screens. Candlelit night-sky-over-Hogwarts look. */
+
+.font-wizard {
+  font-family: var(--font-wizard), "Cinzel", "Trajan Pro", Georgia,
+    "Times New Roman", serif;
+  letter-spacing: 0.01em;
+}
+
+/* Candlelight gold gradient text */
+.text-enchanted {
+  background: linear-gradient(180deg, #fdf1c7 0%, #f5d489 45%, #d9a441 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 6px rgba(226, 168, 74, 0.25));
+}
+
+/* Slow twinkle for decorative sparkles / runes */
+@keyframes wizard-twinkle-soft {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50%      { opacity: 1;    transform: scale(1.1); }
+}
+.animate-twinkle-soft { animation: wizard-twinkle-soft 2.6s ease-in-out infinite; }
+
+/* Candle-flame flicker for glows */
+@keyframes wizard-flicker {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  25%      { opacity: 1;    transform: scale(1.04); }
+  50%      { opacity: 0.7;  transform: scale(0.97); }
+  75%      { opacity: 0.95; transform: scale(1.02); }
+}
+.animate-flicker { animation: wizard-flicker 3.2s ease-in-out infinite; }
+
+/* Gentle levitation */
+@keyframes wizard-levitate {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+.animate-levitate { animation: wizard-levitate 5s ease-in-out infinite; }
+
+/* Golden shimmer sweep for the primary spell button */
+@keyframes wizard-shimmer {
+  0%   { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+.animate-wizard-shimmer { animation: wizard-shimmer 2.8s ease-in-out infinite; }
+
+/* Breathing halo */
+@keyframes wizard-halo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(226, 168, 74, 0.0),
+                         0 0 22px 2px rgba(226, 168, 74, 0.20); }
+  50%      { box-shadow: 0 0 0 4px rgba(226, 168, 74, 0.10),
+                         0 0 34px 6px rgba(226, 168, 74, 0.32); }
+}
+.animate-halo { animation: wizard-halo 4s ease-in-out infinite; }
+
+/* Slow drift of an enchanted rune ring */
+@keyframes wizard-rune-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.animate-rune-spin { animation: wizard-rune-spin 40s linear infinite; }
+.animate-rune-spin-rev { animation: wizard-rune-spin 60s linear infinite reverse; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle-soft,
+  .animate-flicker,
+  .animate-levitate,
+  .animate-wizard-shimmer,
+  .animate-halo,
+  .animate-rune-spin,
+  .animate-rune-spin-rev { animation: none !important; }
+}
+
+/* ─── Select styling ────────────────────────────────────── */
+select option {
+  background-color: #1a1d2e;
+  color: #e2e8f0;
+}
+
+/* ─── Glassmorphism mode ─────────────────────────────────── */
+/* Applied when data-glass="true" is set on <html>.
+   Elements opt in by adding the glass-card class.
+
+   The body's opaque background normally hides the colorful orbs in
+   layout.tsx. Making it transparent in glass mode reveals those orbs,
+   giving backdrop-filter something vivid to blur through. */
+
+/* Hide orbs when glass is off; reveal them (and the body) when on */
+.glass-orbs {
+  display: none;
+}
+html[data-glass="true"] .glass-orbs {
+  display: block;
+}
+html[data-glass="true"] body {
+  background-color: transparent !important;
+}
+
+/* Shared blur applied to all glass-card elements */
+html[data-glass="true"] .glass-card {
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Dark mode: dark frosted panel over colorful orbs */
+html.dark[data-glass="true"] .glass-card {
+  background-color: rgba(10, 8, 20, 0.32) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Light mode: white frosted panel */
+html:not(.dark)[data-glass="true"] .glass-card {
+  background-color: rgba(255, 255, 255, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
