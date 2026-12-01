@@ -1,14 +1,15 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, Linking, Alert } from "react-native";
+import { View, Text, ScrollView, RefreshControl, Alert } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Header } from "../../components/Header";
 import { Card, Button, LoadingView, ErrorBanner, EmptyState, ListRow } from "../../components/ui";
 import { useTheme } from "../../lib/theme";
-import { backupService } from "../../lib/api";
+import { backupService, documentAccessService } from "../../lib/api";
 import type { DatabaseBackupListResponse } from "../../lib/types";
 import { formatDateTime } from "../../lib/statusMeta";
 import { useAuth } from "../../lib/AuthContext";
 import { isSuperadmin } from "../../lib/permissions";
+import { openDocument } from "../../lib/openDocument";
 
 function formatBytes(n: number | null): string {
   if (!n) return "—";
@@ -95,7 +96,7 @@ export default function BackupScreen() {
                 key={b.s3_key}
                 title={b.s3_key.split("/").pop() ?? b.s3_key}
                 subtitle={`${formatBytes(b.size_bytes)} • ${b.last_modified ? formatDateTime(b.last_modified) : "—"}`}
-                onPress={b.download_url ? () => Linking.openURL(b.download_url!) : undefined}
+                onPress={() => openDocument(() => documentAccessService.backup(b.s3_key))}
               />
             ))}
           </Card>

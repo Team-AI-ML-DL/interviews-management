@@ -26,7 +26,7 @@ function getInitials(name: string): string {
 
 /** A candidate's avatar circle: their uploaded photo if set, else colored initials/dot. */
 export default function CandidateAvatar({ candidate, size = 32, className = "" }: Props) {
-  const imgSrc = useCachedAvatarUrl(candidate.avatar_url);
+  const imgSrc = useCachedAvatarUrl(candidate.avatar_url, candidate.id);
 
   if (imgSrc) {
     return (

@@ -10,7 +10,7 @@ from app.activity_log import record_activity
 from app.config import Settings
 from app.database import engine
 from app.interview_time import pkt_moment
-from app.email_ses import try_send_interview_reminder_email, make_presigned_doc_url
+from app.email_ses import try_send_interview_reminder_email, make_presigned_doc_url, interview_document_portal_url
 from app.models.business_developer import BusinessDeveloper
 from app.models.candidate import Candidate
 from app.models.company import Company
@@ -187,6 +187,7 @@ def _process_due_reminders(settings: Settings) -> None:
                     reminder_minutes=minutes,
                     salary_range=interview.salary_range or None,
                     interview_doc_url=make_presigned_doc_url(settings, interview.interview_doc_url),
+                    interview_doc_portal_url=interview_document_portal_url(settings, interview),
                     bd_name=bd.name if bd else None,
                     resume_profile_name=profile.name if profile else None,
                 )

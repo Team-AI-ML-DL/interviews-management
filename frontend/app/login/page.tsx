@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { authService } from "@/lib/services";
 import { setToken, isAuthenticated } from "@/lib/auth";
+import { consumeDocumentPath } from "@/lib/documentAccess";
 import JellyBlob from "@/components/JellyBlob";
 
 /* ─── Themed form input ──────────────────────────────── */
@@ -86,7 +87,7 @@ export default function LoginPage() {
     try {
       const data = await authService.login(email, password);
       setToken(data.access_token, data.must_change_password);
-      router.replace(data.must_change_password ? "/change-password" : "/");
+      router.replace(data.must_change_password ? "/change-password" : (consumeDocumentPath() ?? "/"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {

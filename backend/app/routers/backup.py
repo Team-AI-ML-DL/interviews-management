@@ -1,8 +1,9 @@
 """Superadmin-only database backup to S3."""
 
+import re
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlmodel import Session
 
 from app.activity_log import record_activity
@@ -17,6 +18,8 @@ from app.config import get_settings
 from app.database import get_session
 from app.email_ses import try_send_backup_email
 from app.deps import require_superadmin
+from app.document_access import mark_no_store
+from app.s3_storage import DocumentAccess, create_document_access
 from app.models.user import User
 from app.schemas.backup import BackupCreatedResponse, BackupListItem, BackupListResponse
 
@@ -99,3 +102,21 @@ def list_backups(
     return BackupListResponse(
         items=items, list_unavailable_reason=list_unavailable_reason
     )
+
+
+# Only objects this feature itself writes (see build_backup_s3_key): one level under
+# backups/, a .sql.gz name, no path traversal. Anything else is refused before S3 is touched.
+_BACKUP_KEY_RE = re.compile(r"^backups/[A-Za-z0-9._-]+\.sql\.gz$")
+
+
+@router.get("/download", response_model=DocumentAccess)
+def get_backup_download_access(
+    response: Response,
+    key: str = Query(..., description="Backup object key, e.g. backups/rizviz-....sql.gz"),
+    _current_user: User = Depends(require_superadmin),
+):
+    """Fresh, short-lived download URL for one backup file (superadmin only)."""
+    mark_no_store(response)
+    if not _BACKUP_KEY_RE.match(key) or ".." in key:
+        raise HTTPException(status_code=400, detail="Invalid backup key")
+    return create_document_access(get_settings(), key, disposition="attachment")

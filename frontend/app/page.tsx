@@ -11,7 +11,7 @@ import {
   formatTime,
 } from "@/lib/utils";
 import type { DashboardStats, RecentInterview, ResumeProfile, User as UserType, DayInterviews, LeadOutcomesByCandidateData } from "@/lib/types";
-import { authService, dashboardService, profilesService } from "@/lib/services";
+import { authService, dashboardService, documentAccessService, profilesService } from "@/lib/services";
 
 /** Merge interview API fields with full resume profile (same source as interviews page). */
 function mergeResumeProfileLinks(
@@ -33,6 +33,7 @@ import { PageLoader, ErrorState, PageHeader } from "@/components/PageStates";
 import { getUserRole } from "@/lib/auth";
 import { useDepartmentContext } from "@/lib/DepartmentContext";
 import HeatmapCalendar from "@/components/HeatmapCalendar";
+import DocumentLink from "@/components/DocumentLink";
 
 function toChronologicalChartData(record: Record<string, number>) {
   return Object.entries(record)
@@ -601,11 +602,11 @@ export default function DashboardPage() {
               </a>
             )}
             {popoverProfileLinks?.resume_url && (
-              <a href={popoverProfileLinks.resume_url} target="_blank" rel="noopener noreferrer"
+              <DocumentLink access={() => documentAccessService.resumeProfileResume(profilePopover!.interview.resume_profile_id!)} href={popoverProfileLinks.resume_url}
                 className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 text-xs text-emerald-600 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors break-all">
                 <Eye size={13} className="shrink-0" />
                 Resume (PDF)
-              </a>
+              </DocumentLink>
             )}
           </div>
         </div>

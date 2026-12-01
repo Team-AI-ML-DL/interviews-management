@@ -40,6 +40,8 @@ import type {
   Engagement,
   EngagementFormData,
   ImportJob,
+  DocumentAccess,
+  DocumentDisposition,
 } from "./types";
 
 // ─── Generic fetch wrapper ──────────────────────────────────
@@ -648,6 +650,39 @@ export const backupService = {
       method: "POST",
     }),
   list: () => apiFetch<DatabaseBackupListResponse>("/admin/backup/"),
+};
+
+// ─── Private document access (fresh S3 URL on every click) ───
+
+/** Each call asks the API to re-check permissions and sign a new short-lived URL.
+ * The `*_url` fields on list/detail responses expire after an hour, so View/Download
+ * buttons must go through these instead of reusing those. */
+const accessFetch = (path: string) =>
+  apiFetch<DocumentAccess>(path, { cache: "no-store" });
+
+export const documentAccessService = {
+  interviewDocument: (
+    interviewId: string,
+    opts: { variant?: "auto" | "original" | "highlighted"; disposition?: DocumentDisposition } = {},
+  ) =>
+    accessFetch(
+      `/interviews/${interviewId}/document/access?variant=${opts.variant ?? "auto"}&disposition=${opts.disposition ?? "inline"}`,
+    ),
+  interviewResume: (interviewId: string, disposition: DocumentDisposition = "inline") =>
+    accessFetch(`/interviews/${interviewId}/resume/access?disposition=${disposition}`),
+  resumeProfileResume: (profileId: string, disposition: DocumentDisposition = "inline") =>
+    accessFetch(`/resume-profiles/${profileId}/resume/access?disposition=${disposition}`),
+  candidateAvatar: (candidateId: string) =>
+    accessFetch(`/candidates/${candidateId}/avatar/access`),
+  messageAttachment: (
+    attachmentId: string,
+    opts: { variant?: "file" | "thumbnail"; disposition?: DocumentDisposition } = {},
+  ) =>
+    accessFetch(
+      `/messages/attachments/${attachmentId}/access?variant=${opts.variant ?? "file"}&disposition=${opts.disposition ?? "inline"}`,
+    ),
+  backup: (s3Key: string) =>
+    accessFetch(`/admin/backup/download?key=${encodeURIComponent(s3Key)}`),
 };
 
 // ─── Chat assistant ──────────────────────────────────────────

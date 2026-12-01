@@ -3,9 +3,9 @@ import uuid
 import os
 import logging
 from datetime import datetime, date, time as dt_time
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel
-from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, Response, UploadFile, status
 from botocore.exceptions import BotoCoreError, ClientError
 from app.config import get_settings
 from app.deps import get_current_user, assert_write_access
@@ -52,8 +52,9 @@ from app.status_utils import (
     computed_status_for_interview_display,
     compute_status,
 )
-from app.email_ses import try_send_interview_created_email, make_presigned_doc_url
-from app.s3_storage import get_s3_client, object_key, presigned_get_url
+from app.email_ses import try_send_interview_created_email, make_presigned_doc_url, interview_document_portal_url
+from app.s3_storage import DocumentAccess, create_document_access, get_s3_client, object_key, presigned_get_url
+from app.document_access import mark_no_store
 from app.interview_doc_ai import (
     ai_failure_reason,
     DOCX_CONTENT_TYPE,
@@ -841,6 +842,7 @@ def create_interview(
         salary_range=loaded.salary_range or None,
         interview_doc_url=make_presigned_doc_url(
             _settings, loaded.interview_doc_url),
+        interview_doc_portal_url=interview_document_portal_url(_settings, loaded),
         bd_name=loaded.business_developer.name if loaded.business_developer else None,
         resume_profile_name=loaded.resume_profile.name if loaded.resume_profile else None,
     )
@@ -848,16 +850,12 @@ def create_interview(
     return _finalize_interview_response(session, loaded, current_user)
 
 
-@router.get("/{interview_id}", response_model=InterviewReadWithDetails)
-def get_interview(
-    interview_id: uuid.UUID,
-    session: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user),
-):
-    """Get an interview by ID with full details."""
-    interview = _get_interview_for_enrichment(session, interview_id)
-    if not interview:
-        raise HTTPException(status_code=404, detail="Interview not found")
+def _assert_can_view_interview_details(
+    session: Session, current_user: User, interview: Interview
+) -> None:
+    """Read guard for an interview's full details (GET /{id}) — also gates its private
+    documents. 404 when the user may not know the interview exists, 403 when it is visible
+    to them but its details are restricted."""
     if not team_member_can_read_interview(session, current_user, interview):
         raise HTTPException(status_code=404, detail="Interview not found")
 
@@ -897,7 +895,74 @@ def get_interview(
                     detail="You can only view full details of interviews attributed to your BD.",
                 )
 
+
+@router.get("/{interview_id}", response_model=InterviewReadWithDetails)
+def get_interview(
+    interview_id: uuid.UUID,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Get an interview by ID with full details."""
+    interview = _get_interview_for_enrichment(session, interview_id)
+    if not interview:
+        raise HTTPException(status_code=404, detail="Interview not found")
+    _assert_can_view_interview_details(session, current_user, interview)
     return _finalize_interview_response(session, interview, current_user)
+
+
+def _load_interview_for_document_access(
+    session: Session, current_user: User, interview_id: uuid.UUID
+) -> Interview:
+    interview = session.get(Interview, interview_id)
+    if not interview:
+        raise HTTPException(status_code=404, detail="Interview not found")
+    _assert_can_view_interview_details(session, current_user, interview)
+    return interview
+
+
+@router.get("/{interview_id}/document/access", response_model=DocumentAccess)
+def get_interview_document_access(
+    interview_id: uuid.UUID,
+    response: Response,
+    variant: Literal["auto", "original", "highlighted"] = Query(
+        "auto",
+        description="auto = keyword-highlighted copy when one exists, else the original upload",
+    ),
+    disposition: Literal["inline", "attachment"] = Query("inline"),
+    session: Session = Depends(get_session),
+    settings=Depends(get_settings),
+    current_user: User = Depends(get_current_user),
+):
+    """Fresh, short-lived URL for this interview's document. Call on every View/Download
+    click instead of reusing `interview_doc_url` from an earlier response (which expires)."""
+    mark_no_store(response)
+    interview = _load_interview_for_document_access(session, current_user, interview_id)
+    if variant == "highlighted":
+        stored = interview.interview_doc_highlighted_url
+    elif variant == "original":
+        stored = interview.interview_doc_url
+    else:
+        stored = interview.interview_doc_highlighted_url or interview.interview_doc_url
+    if not stored:
+        raise HTTPException(status_code=404, detail="No document uploaded for this interview")
+    return create_document_access(settings, stored, disposition=disposition)
+
+
+@router.get("/{interview_id}/resume/access", response_model=DocumentAccess)
+def get_interview_resume_access(
+    interview_id: uuid.UUID,
+    response: Response,
+    disposition: Literal["inline", "attachment"] = Query("inline"),
+    session: Session = Depends(get_session),
+    settings=Depends(get_settings),
+    current_user: User = Depends(get_current_user),
+):
+    """Fresh, short-lived URL for the resume PDF attached to this interview."""
+    mark_no_store(response)
+    interview = _load_interview_for_document_access(session, current_user, interview_id)
+    if not interview.resume_url:
+        raise HTTPException(status_code=404, detail="No resume uploaded for this interview")
+    return create_document_access(settings, interview.resume_url, disposition=disposition)
 
 
 _DOC_TYPE_ERROR = (
@@ -1701,6 +1766,7 @@ def update_interview(
             salary_range=loaded.salary_range or None,
             interview_doc_url=make_presigned_doc_url(
                 _settings, loaded.interview_doc_url),
+            interview_doc_portal_url=interview_document_portal_url(_settings, loaded),
             bd_name=loaded.business_developer.name if loaded.business_developer else None,
             resume_profile_name=loaded.resume_profile.name if loaded.resume_profile else None,
         )

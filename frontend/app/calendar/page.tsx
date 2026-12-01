@@ -71,6 +71,8 @@ import EngagementModal from "@/components/EngagementModal";
 import Modal, { buttonPrimary, buttonSecondary } from "@/components/Modal";
 import StatusBadge from "@/components/StatusBadge";
 import { PageLoader, ErrorState, PageHeader } from "@/components/PageStates";
+import DocumentLink from "@/components/DocumentLink";
+import { documentAccessService } from "@/lib/services";
 
 function PreviewField({
   label,
@@ -784,19 +786,18 @@ export default function CalendarPage() {
 
                   {(preview.interview.interview_doc_url ||
                     preview.interview.resume_url) && (
-                    <a
+                    <DocumentLink
+                      access={() => preview.interview.interview_doc_url ? documentAccessService.interviewDocument(preview.interview.id, { variant: "original" }) : documentAccessService.interviewResume(preview.interview.id)}
                       href={
                         preview.interview.interview_doc_url ||
                         preview.interview.resume_url ||
                         "#"
                       }
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors"
                     >
                       <FileText size={12} className="text-indigo-500" />
                       <span>Doc</span>
-                    </a>
+                    </DocumentLink>
                   )}
                 </div>
               ) : (
@@ -812,19 +813,18 @@ export default function CalendarPage() {
 
                   {(preview.interview.interview_doc_url ||
                     preview.interview.resume_url) && (
-                    <a
+                    <DocumentLink
+                      access={() => preview.interview.interview_doc_url ? documentAccessService.interviewDocument(preview.interview.id, { variant: "original" }) : documentAccessService.interviewResume(preview.interview.id)}
                       href={
                         preview.interview.interview_doc_url ||
                         preview.interview.resume_url ||
                         "#"
                       }
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors"
                     >
                       <FileText size={12} className="text-indigo-500" />
                       <span>Doc</span>
-                    </a>
+                    </DocumentLink>
                   )}
 
                   {preview.interview.interview_link && (

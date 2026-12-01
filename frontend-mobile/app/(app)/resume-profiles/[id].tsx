@@ -1,13 +1,14 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, ScrollView, Alert, Linking, RefreshControl } from "react-native";
+import { View, Text, ScrollView, Alert, RefreshControl } from "react-native";
 import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import { Header } from "../../../components/Header";
 import { Card, Label, Button, LoadingView, ErrorBanner } from "../../../components/ui";
 import { TextField, SelectField, SwitchField } from "../../../components/FormField";
 import { useTheme } from "../../../lib/theme";
-import { profilesService, departmentsService, businessDevelopersService } from "../../../lib/api";
+import { profilesService, departmentsService, businessDevelopersService, documentAccessService } from "../../../lib/api";
 import type { ResumeProfile, Department, BusinessDeveloper } from "../../../lib/types";
+import { openDocument } from "../../../lib/openDocument";
 
 export default function ResumeProfileDetailScreen() {
   const t = useTheme();
@@ -204,7 +205,7 @@ export default function ResumeProfileDetailScreen() {
                 onPress={handleUploadResume}
               />
               {profile.resume_url ? (
-                <Button title="Open Resume" variant="ghost" onPress={() => Linking.openURL(profile.resume_url!)} />
+                <Button title="Open Resume" variant="ghost" onPress={() => openDocument(() => documentAccessService.resumeProfileResume(profile.id))} />
               ) : null}
             </Card>
 

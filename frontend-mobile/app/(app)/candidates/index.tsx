@@ -1,12 +1,13 @@
 import React, { useCallback, useState } from "react";
-import { View, Image, RefreshControl, FlatList, Text } from "react-native";
+import { View, RefreshControl, FlatList, Text } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { Header } from "../../../components/Header";
 import { LoadingView, ErrorBanner, EmptyState, ListRow, Fab, SearchBar, Badge } from "../../../components/ui";
 import { useTheme } from "../../../lib/theme";
-import { candidatesService } from "../../../lib/api";
+import { candidatesService, documentAccessService } from "../../../lib/api";
 import type { Candidate } from "../../../lib/types";
 import { useDepartmentContext } from "../../../lib/DepartmentContext";
+import { PrivateImage } from "../../../components/PrivateImage";
 
 export default function CandidatesListScreen() {
   const t = useTheme();
@@ -67,7 +68,11 @@ export default function CandidatesListScreen() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   {!item.is_active && <Badge label="Inactive" bg="#94a3b826" color="#64748b" />}
                   {item.avatar_url ? (
-                    <Image source={{ uri: item.avatar_url }} style={{ width: 32, height: 32, borderRadius: 16 }} />
+                    <PrivateImage
+                      uri={item.avatar_url}
+                      refresh={() => documentAccessService.candidateAvatar(item.id).then((a) => a.url)}
+                      style={{ width: 32, height: 32, borderRadius: 16 }}
+                    />
                   ) : (
                     <View
                       style={{

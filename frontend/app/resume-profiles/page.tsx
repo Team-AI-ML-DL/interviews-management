@@ -53,6 +53,8 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import DocumentLink from "@/components/DocumentLink";
+import { documentAccessService } from "@/lib/services";
 
 function StatusSwitch({
   checked,
@@ -699,15 +701,14 @@ export default function ProfilesPage() {
                             </a>
                           )}
                           {profile.resume_url ? (
-                            <a
+                            <DocumentLink
+                              access={() => documentAccessService.resumeProfileResume(profile.id)}
                               href={profile.resume_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
                               className="rounded-lg p-1.5 text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors"
                               title="Resume"
                             >
                               <Eye size={13} />
-                            </a>
+                            </DocumentLink>
                           ) : (
                             <span className="rounded-lg p-1.5 text-slate-400 cursor-default" title="No resume uploaded">
                               <FileUser size={13} />
@@ -973,15 +974,14 @@ export default function ProfilesPage() {
                   </a>
                 )}
                 {viewModal.resume_url && (
-                  <a
+                  <DocumentLink
+                    access={() => documentAccessService.resumeProfileResume(viewModal.id)}
                     href={viewModal.resume_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="flex items-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2.5 text-sm text-emerald-600 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors break-all"
                   >
                     <Eye size={15} className="shrink-0" />
                     Download Resume
-                  </a>
+                  </DocumentLink>
                 )}
               </div>
             ) : (

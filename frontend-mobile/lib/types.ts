@@ -586,6 +586,14 @@ export interface InterviewFormData {
   closed_sub_status?: string | null;
 }
 
+/** Fresh, short-lived S3 URL from a `.../access` endpoint. Use it immediately — never store it. */
+export interface DocumentAccess {
+  url: string;
+  expires_in: number;
+  expires_at: string;
+  filename?: string | null;
+}
+
 /** Superadmin: POST /api/v1/admin/backup/ */
 export interface DatabaseBackupResult {
   bucket: string;

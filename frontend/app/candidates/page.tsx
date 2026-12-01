@@ -169,7 +169,7 @@ function CandidateDeptBadges({ names, max = 2 }: { names: string[] | null | unde
 
 /** Big card avatar visual (photo-or-initials) — a component of its own so the cached-image hook can run per candidate inside the card grid's `.map()`. */
 function CandidateCardAvatarImage({ candidate, isInactive }: { candidate: Candidate; isInactive: boolean }) {
-  const imgSrc = useCachedAvatarUrl(candidate.avatar_url);
+  const imgSrc = useCachedAvatarUrl(candidate.avatar_url, candidate.id);
   if (imgSrc) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- cached blob object URL, not a static/local asset

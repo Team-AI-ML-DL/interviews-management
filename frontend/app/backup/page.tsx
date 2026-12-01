@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Database, Download, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
-import { backupService } from "@/lib/services";
+import { backupService, documentAccessService } from "@/lib/services";
 import { getUserRole } from "@/lib/auth";
 import type { DatabaseBackupListItem, DatabaseBackupResult } from "@/lib/types";
 import { PageLoader, ErrorState, PageHeader } from "@/components/PageStates";
 import { buttonPrimary, buttonSecondary } from "@/components/Modal";
+import DocumentLink from "@/components/DocumentLink";
 
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -146,13 +147,15 @@ export default function BackupPage() {
             <code className="rounded bg-emerald-900/10 dark:bg-black/20 px-1.5 py-0.5 text-xs">{lastResult.bucket}</code> ({formatBytes(lastResult.size_bytes)}).
           </p>
           {lastResult.download_url && (
-            <a
+            <DocumentLink
+              access={() => documentAccessService.backup(lastResult.s3_key)}
+              mode="download"
               href={lastResult.download_url}
               className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-800 dark:text-emerald-100 underline underline-offset-2 hover:text-emerald-950 dark:hover:text-white"
             >
               <Download size={14} aria-hidden />
               Download this backup
-            </a>
+            </DocumentLink>
           )}
         </div>
       )}
@@ -203,13 +206,15 @@ export default function BackupPage() {
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         {row.download_url ? (
-                          <a
+                          <DocumentLink
+                            access={() => documentAccessService.backup(row.s3_key)}
+                            mode="download"
                             href={row.download_url}
                             className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
                           >
                             <Download size={14} aria-hidden />
                             Download
-                          </a>
+                          </DocumentLink>
                         ) : (
                           "—"
                         )}

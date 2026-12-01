@@ -103,18 +103,15 @@ def run_pg_dump_gzip(
 
 
 def get_s3_client(settings: Settings):
+    """Same shared client (default credential chain / instance role, SigV4) as documents."""
     try:
-        import boto3
+        from app.s3_storage import get_s3_client as _shared_client
+
+        return _shared_client(settings)
     except ImportError as e:
         raise HTTPException(
             status_code=500, detail="boto3 is required for S3 backups"
         ) from e
-
-
-    return boto3.client(
-        "s3",
-        region_name=settings.AWS_REGION,
-    )
 
 
 def upload_bytes_to_s3(

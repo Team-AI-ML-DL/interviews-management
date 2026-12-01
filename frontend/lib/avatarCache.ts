@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { documentAccessService } from "./services";
 
 const CACHE_NAME = "candidate-avatars-v1";
 const objectUrlCache = new Map<string, string>();
@@ -46,7 +47,20 @@ async function saveToCacheStorage(key: string, response: Response): Promise<void
   }
 }
 
-async function load(key: string, presignedUrl: string): Promise<string> {
+async function fetchOk(url: string): Promise<Response | null> {
+  try {
+    const res = await fetch(url);
+    return res.ok ? res : null;
+  } catch {
+    return null;
+  }
+}
+
+async function load(
+  key: string,
+  presignedUrl: string,
+  refresh?: () => Promise<string>,
+): Promise<string> {
   const cachedBlob = await loadFromCacheStorage(key);
   if (cachedBlob) {
     const objectUrl = URL.createObjectURL(cachedBlob);
@@ -54,8 +68,11 @@ async function load(key: string, presignedUrl: string): Promise<string> {
     return objectUrl;
   }
 
-  const res = await fetch(presignedUrl);
-  if (!res.ok) throw new Error(`Failed to load avatar (${res.status})`);
+  // The presigned URL came from an earlier API response and may have expired (e.g. the
+  // page has been open for hours) — if so, ask the API for a freshly signed one once.
+  let res = await fetchOk(presignedUrl);
+  if (!res && refresh) res = await fetchOk(await refresh());
+  if (!res) throw new Error("Failed to load avatar");
   void saveToCacheStorage(key, res.clone());
   const blob = await res.blob();
   const objectUrl = URL.createObjectURL(blob);
@@ -63,8 +80,12 @@ async function load(key: string, presignedUrl: string): Promise<string> {
   return objectUrl;
 }
 
-/** Resolves to a stable, cached object URL for a candidate's presigned avatar URL. */
-export function getCachedAvatarUrl(presignedUrl: string): Promise<string> {
+/** Resolves to a stable, cached object URL for a candidate's presigned avatar URL.
+ * `refresh` (optional) returns a freshly signed URL if `presignedUrl` has expired. */
+export function getCachedAvatarUrl(
+  presignedUrl: string,
+  refresh?: () => Promise<string>,
+): Promise<string> {
   const key = stableKey(presignedUrl);
 
   const existing = objectUrlCache.get(key);
@@ -72,20 +93,27 @@ export function getCachedAvatarUrl(presignedUrl: string): Promise<string> {
 
   let promise = inflight.get(key);
   if (!promise) {
-    promise = load(key, presignedUrl).finally(() => inflight.delete(key));
+    promise = load(key, presignedUrl, refresh).finally(() => inflight.delete(key));
     inflight.set(key, promise);
   }
   return promise;
 }
 
-/** React hook wrapper around {@link getCachedAvatarUrl} — resolves null while loading/absent. */
-export function useCachedAvatarUrl(url: string | null | undefined): string | null {
+/** React hook wrapper around {@link getCachedAvatarUrl} — resolves null while loading/absent.
+ * Pass `candidateId` so an expired URL can be re-signed via the API. */
+export function useCachedAvatarUrl(
+  url: string | null | undefined,
+  candidateId?: string,
+): string | null {
   const [resolved, setResolved] = useState<string | null>(null);
 
   useEffect(() => {
     if (!url) return;
     let cancelled = false;
-    getCachedAvatarUrl(url)
+    const refresh = candidateId
+      ? () => documentAccessService.candidateAvatar(candidateId).then((a) => a.url)
+      : undefined;
+    getCachedAvatarUrl(url, refresh)
       .then((u) => {
         if (!cancelled) setResolved(u);
       })
@@ -95,7 +123,7 @@ export function useCachedAvatarUrl(url: string | null | undefined): string | nul
     return () => {
       cancelled = true;
     };
-  }, [url]);
+  }, [url, candidateId]);
 
   return url ? resolved : null;
 }

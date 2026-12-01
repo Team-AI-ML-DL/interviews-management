@@ -31,7 +31,7 @@ from sqlmodel import Session, func, or_, select
 from app.activity_log import record_activity
 from app.config import get_settings
 from app.database import get_session
-from app.email_ses import make_presigned_doc_url, try_send_interview_created_email
+from app.email_ses import make_presigned_doc_url, interview_document_portal_url, try_send_interview_created_email
 from app.interview_time import PKT, US_EASTERN, pkt_moment
 from app.lead_thread_utils import effective_lead_fields, ensure_lead_thread, is_lead_terminal_outcome, load_lead_map
 from app.models.business_developer import BusinessDeveloper
@@ -444,6 +444,7 @@ def _send_schedule_email(session: Session, interview_id: uuid.UUID) -> None:
         is_phone_call=i.is_phone_call,
         salary_range=i.salary_range or None,
         interview_doc_url=make_presigned_doc_url(s, i.interview_doc_url),
+        interview_doc_portal_url=interview_document_portal_url(s, i),
         bd_name=i.business_developer.name if i.business_developer else None,
         resume_profile_name=i.resume_profile.name if i.resume_profile else None,
     )

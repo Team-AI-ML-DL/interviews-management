@@ -40,6 +40,7 @@ import type {
   MessageContact,
   MessageThreadSummary,
   TeamMessage,
+  DocumentAccess,
 } from "./types";
 
 /** A RN-picked file (from expo-image-picker / expo-document-picker), ready for FormData. */
@@ -354,6 +355,27 @@ export const usersService = {
 export const backupService = {
   create: () => apiFetch<DatabaseBackupResult>("/admin/backup/", { method: "POST" }),
   list: () => apiFetch<DatabaseBackupListResponse>("/admin/backup/"),
+};
+
+// ─── Private document access (fresh S3 URL on every tap) ─────
+// The `*_url` fields on list/detail responses expire after an hour; screens stay mounted
+// in the navigation stack far longer than that, so "Open" buttons must go through these.
+
+type Disposition = "inline" | "attachment";
+
+export const documentAccessService = {
+  interviewDocument: (interviewId: string, variant: "auto" | "original" | "highlighted" = "auto") =>
+    apiFetch<DocumentAccess>(`/interviews/${interviewId}/document/access?variant=${variant}`),
+  interviewResume: (interviewId: string) =>
+    apiFetch<DocumentAccess>(`/interviews/${interviewId}/resume/access`),
+  resumeProfileResume: (profileId: string) =>
+    apiFetch<DocumentAccess>(`/resume-profiles/${profileId}/resume/access`),
+  candidateAvatar: (candidateId: string) =>
+    apiFetch<DocumentAccess>(`/candidates/${candidateId}/avatar/access`),
+  messageAttachment: (attachmentId: string, disposition: Disposition = "inline") =>
+    apiFetch<DocumentAccess>(`/messages/attachments/${attachmentId}/access?disposition=${disposition}`),
+  backup: (s3Key: string) =>
+    apiFetch<DocumentAccess>(`/admin/backup/download?key=${encodeURIComponent(s3Key)}`),
 };
 
 // ─── Chat assistant ──────────────────────────────────────────

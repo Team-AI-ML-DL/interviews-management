@@ -16,6 +16,7 @@ import {
   getUserRole,
 } from "@/lib/auth";
 import { authService } from "@/lib/services";
+import { rememberDocumentPath } from "@/lib/documentAccess";
 import { hydrateSettingsCache, type AlarmSound, type AlarmStyle } from "@/lib/settings";
 import { DepartmentProvider } from "@/lib/DepartmentContext";
 
@@ -78,6 +79,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
     if (!isAuthenticated()) {
       clearToken();
+      rememberDocumentPath(pathname);
       router.replace("/login");
       return;
     }

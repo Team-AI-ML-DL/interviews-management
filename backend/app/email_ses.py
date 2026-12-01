@@ -155,6 +155,17 @@ def make_presigned_doc_url(settings: "Settings", doc_url: Optional[str], expiry:
     return presigned_get_url(settings, doc_url, expiry)
 
 
+def interview_document_portal_url(settings: "Settings", interview) -> Optional[str]:
+    """Permanent link to an interview's document inside the portal. It never expires: the
+    portal checks the reader's login and signs a fresh S3 URL each time it is opened."""
+    if not getattr(interview, "interview_doc_url", None) or not getattr(interview, "id", None):
+        return None
+    base = (settings.CLIENT_URL or "").rstrip("/")
+    if not base:
+        return None
+    return f"{base}/documents/interviews/{interview.id}"
+
+
 def interview_notification_html(
     *,
     candidate_name: str,
@@ -169,6 +180,7 @@ def interview_notification_html(
     is_phone_call: bool,
     salary_range: Optional[str] = None,
     interview_doc_url: Optional[str] = None,
+    interview_doc_portal_url: Optional[str] = None,
     bd_name: Optional[str] = None,
     resume_profile_name: Optional[str] = None,
     title: str = "Your interview details",
@@ -226,14 +238,25 @@ def interview_notification_html(
         )
 
     doc_section = ""
-    if interview_doc_url:
-        esc_doc = safe(interview_doc_url)
+    if interview_doc_portal_url or interview_doc_url:
+        primary = interview_doc_portal_url or interview_doc_url
+        esc_primary = safe(primary)
+        if interview_doc_portal_url and interview_doc_url:
+            note = (
+                f'Opens in the portal (sign-in required) and always works. '
+                f'<a href="{safe(interview_doc_url)}" style="color:{text_muted};">Direct download link</a> '
+                f'(expires within 7 days).'
+            )
+        elif interview_doc_portal_url:
+            note = "Opens in the portal (sign-in required)."
+        else:
+            note = "This download link expires within 7 days."
         doc_section = (
             f'<div style="margin:16px 0 4px;padding:14px 16px;border:1px solid #c7d2fe;background:#eef2ff;border-radius:10px;">'
             f'<p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#3730a3;">Interview Document</p>'
-            f'<a href="{esc_doc}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;'
-            f'padding:9px 14px;border-radius:8px;font-weight:600;font-size:13px;">&#8681; Download Document</a>'
-            f'<p style="margin:8px 0 0;font-size:11px;color:{text_muted};">This download link expires in 7 days.</p>'
+            f'<a href="{esc_primary}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;'
+            f'padding:9px 14px;border-radius:8px;font-weight:600;font-size:13px;">&#8681; Open Document</a>'
+            f'<p style="margin:8px 0 0;font-size:11px;color:{text_muted};">{note}</p>'
             f'</div>'
         )
 
@@ -382,6 +405,7 @@ def send_interview_created_email(
     is_phone_call: bool,
     salary_range: Optional[str] = None,
     interview_doc_url: Optional[str] = None,
+    interview_doc_portal_url: Optional[str] = None,
     bd_name: Optional[str] = None,
     resume_profile_name: Optional[str] = None,
 ) -> None:
@@ -399,6 +423,7 @@ def send_interview_created_email(
         is_phone_call=is_phone_call,
         salary_range=salary_range,
         interview_doc_url=interview_doc_url,
+        interview_doc_portal_url=interview_doc_portal_url,
         bd_name=bd_name,
         resume_profile_name=resume_profile_name,
         title="Interview Scheduled",
@@ -428,8 +453,10 @@ def send_interview_created_email(
         plain += f"Recruiter Contact: {bd_name}\n"
     if interview_link:
         plain += f"Meeting Link: {interview_link}\n"
+    if interview_doc_portal_url:
+        plain += f"Interview Document (portal, sign-in required): {interview_doc_portal_url}\n"
     if interview_doc_url:
-        plain += f"Interview Document: {interview_doc_url}\n(Link expires in 7 days)\n"
+        plain += f"Interview Document (direct download, expires within 7 days): {interview_doc_url}\n"
     _dispatch_email(
         settings,
         to_email=to_email,
@@ -457,6 +484,7 @@ def send_interview_reminder_email(
     reminder_minutes: int,
     salary_range: Optional[str] = None,
     interview_doc_url: Optional[str] = None,
+    interview_doc_portal_url: Optional[str] = None,
     bd_name: Optional[str] = None,
     resume_profile_name: Optional[str] = None,
 ) -> None:
@@ -474,6 +502,7 @@ def send_interview_reminder_email(
         is_phone_call=is_phone_call,
         salary_range=salary_range,
         interview_doc_url=interview_doc_url,
+        interview_doc_portal_url=interview_doc_portal_url,
         bd_name=bd_name,
         resume_profile_name=resume_profile_name,
         title=f"Interview starts in {reminder_minutes} minutes",
@@ -504,8 +533,10 @@ def send_interview_reminder_email(
         plain += f"Recruiter Contact: {bd_name}\n"
     if interview_link:
         plain += f"Meeting Link: {interview_link}\n"
+    if interview_doc_portal_url:
+        plain += f"Interview Document (portal, sign-in required): {interview_doc_portal_url}\n"
     if interview_doc_url:
-        plain += f"Interview Document: {interview_doc_url}\n(Link expires in 7 days)\n"
+        plain += f"Interview Document (direct download, expires within 7 days): {interview_doc_url}\n"
     _dispatch_email(
         settings,
         to_email=to_email,
@@ -532,6 +563,7 @@ def try_send_interview_created_email(
     is_phone_call: bool,
     salary_range: Optional[str] = None,
     interview_doc_url: Optional[str] = None,
+    interview_doc_portal_url: Optional[str] = None,
     bd_name: Optional[str] = None,
     resume_profile_name: Optional[str] = None,
 ) -> bool:
@@ -558,6 +590,7 @@ def try_send_interview_created_email(
             is_phone_call=is_phone_call,
             salary_range=salary_range,
             interview_doc_url=interview_doc_url,
+            interview_doc_portal_url=interview_doc_portal_url,
             bd_name=bd_name,
             resume_profile_name=resume_profile_name,
         )
@@ -584,6 +617,7 @@ def try_send_interview_reminder_email(
     reminder_minutes: int,
     salary_range: Optional[str] = None,
     interview_doc_url: Optional[str] = None,
+    interview_doc_portal_url: Optional[str] = None,
     bd_name: Optional[str] = None,
     resume_profile_name: Optional[str] = None,
 ) -> bool:
@@ -611,6 +645,7 @@ def try_send_interview_reminder_email(
             reminder_minutes=reminder_minutes,
             salary_range=salary_range,
             interview_doc_url=interview_doc_url,
+            interview_doc_portal_url=interview_doc_portal_url,
             bd_name=bd_name,
             resume_profile_name=resume_profile_name,
         )

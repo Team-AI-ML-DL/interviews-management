@@ -6,9 +6,10 @@ import { Header } from "../../../components/Header";
 import { Card, Label, Button, LoadingView, ErrorBanner, Badge } from "../../../components/ui";
 import { TextField, SelectField } from "../../../components/FormField";
 import { useTheme } from "../../../lib/theme";
-import { interviewsService } from "../../../lib/api";
+import { documentAccessService, interviewsService } from "../../../lib/api";
 import type { Interview } from "../../../lib/types";
 import { interviewStatusBadge, formatDate, prettify } from "../../../lib/statusMeta";
+import { openDocument } from "../../../lib/openDocument";
 
 const STATUS_OPTIONS = [
   "pending",
@@ -194,7 +195,7 @@ export default function InterviewDetailScreen() {
                 onPress={() => handleUpload("document")}
               />
               {interview.interview_doc_url ? (
-                <Button title="Open Document" variant="ghost" onPress={() => Linking.openURL(interview.interview_doc_url!)} />
+                <Button title="Open Document" variant="ghost" onPress={() => openDocument(() => documentAccessService.interviewDocument(interview.id, "original"))} />
               ) : null}
               <Button
                 title={interview.resume_url ? "Replace Resume" : "Upload Resume"}
@@ -204,7 +205,7 @@ export default function InterviewDetailScreen() {
                 onPress={() => handleUpload("resume")}
               />
               {interview.resume_url ? (
-                <Button title="Open Resume" variant="ghost" onPress={() => Linking.openURL(interview.resume_url!)} />
+                <Button title="Open Resume" variant="ghost" onPress={() => openDocument(() => documentAccessService.interviewResume(interview.id))} />
               ) : null}
             </Card>
 

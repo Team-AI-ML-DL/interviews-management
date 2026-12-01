@@ -7,10 +7,10 @@ import json
 import uuid
 from collections import defaultdict
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, WebSocket, WebSocketDisconnect, status
 from jose import JWTError, jwt
 from pydantic import BaseModel
 from sqlalchemy import func
@@ -18,7 +18,8 @@ from sqlmodel import Session, select
 from starlette.concurrency import run_in_threadpool
 
 from app.config import get_settings
-from app.s3_storage import DEFAULT_URL_EXPIRY, get_s3_client
+from app.s3_storage import DEFAULT_URL_EXPIRY, DocumentAccess, create_document_access, get_s3_client
+from app.document_access import mark_no_store
 from app.database import engine, get_session
 from app.deps import get_current_user
 from app.messaging_utils import (
@@ -761,6 +762,36 @@ def presign_attachment_upload(
         raise HTTPException(status_code=500, detail=f"Failed to generate presigned URL: {e}")
 
     return PresignAttachmentResponse(upload_url=upload_url, s3_key=key)
+
+
+@router.get("/attachments/{attachment_id}/access", response_model=DocumentAccess)
+def get_attachment_access(
+    attachment_id: uuid.UUID,
+    response: Response,
+    variant: Literal["file", "thumbnail"] = Query("file"),
+    disposition: Literal["inline", "attachment"] = Query("inline"),
+    session: Session = Depends(get_session),
+    settings=Depends(get_settings),
+    current_user: User = Depends(get_current_user),
+):
+    """Fresh, short-lived URL for a message attachment (or its PDF thumbnail). Only readers
+    of the attachment's thread get one, and only while the message is still visible to them."""
+    mark_no_store(response)
+    attachment = session.get(MessageAttachment, attachment_id)
+    message = session.get(Message, attachment.message_id) if attachment else None
+    if not attachment or not message:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attachment not found")
+    _authorize_thread(session, current_user, message.thread_id)
+    cleared = _cleared_at_for(session, current_user.id, message.thread_id)
+    if message.deleted_at is not None or (cleared and message.created_at <= cleared):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attachment not found")
+    if variant == "thumbnail":
+        if not attachment.thumbnail_s3_key:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No preview for this attachment")
+        return create_document_access(settings, attachment.thumbnail_s3_key, disposition="inline")
+    return create_document_access(
+        settings, attachment.s3_key, filename=attachment.filename, disposition=disposition
+    )
 
 
 @router.post("/threads/{thread_id}/messages", response_model=MessageOut, status_code=status.HTTP_201_CREATED)

@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { getUserId } from "@/lib/auth";
-import { messagesService } from "@/lib/services";
+import { documentAccessService, messagesService } from "@/lib/services";
 import { generatePdfThumbnail } from "@/lib/pdfThumbnail";
 import { subscribeToMessages, setActiveThreadId } from "@/lib/messagesSocket";
 import type { TeamMessage, MessageThreadSummary, MessageContact, MessageAttachment } from "@/lib/types";
@@ -29,6 +29,8 @@ import AttachmentLightbox from "./AttachmentLightbox";
 import { dayKey, formatDateDivider, formatMessageTime } from "./format";
 import { QUICK_ACTIONS, QuickActionKey, buildQuickMessage } from "./quickMessages";
 import { EMOJI_GROUPS } from "./EMOJI_LIST";
+import DocumentLink from "@/components/DocumentLink";
+import RefreshingImage from "@/components/RefreshingImage";
 
 // Safety-net only — live updates arrive over the WebSocket in lib/messagesSocket.ts.
 const POLL_INTERVAL_MS = 30 * 1000;
@@ -759,21 +761,28 @@ export default function ConversationPane({
                                 onClick={() => setPreviewAttachment(a)}
                                 className="relative block w-[180px] shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-white/10"
                               >
-                                {/* eslint-disable-next-line @next/next/no-img-element -- presigned S3 URL, not a static/local asset next/image can optimize */}
-                                <img src={a.url} alt={a.filename} className="max-h-48 w-full object-cover" />
+                                <RefreshingImage
+                                  src={a.url}
+                                  refresh={() => documentAccessService.messageAttachment(a.id)}
+                                  alt={a.filename}
+                                  className="max-h-48 w-full object-cover"
+                                />
                               </button>
                             );
                           }
                           return a.thumbnail_url ? (
-                            <a
+                            <DocumentLink
+                              access={() => documentAccessService.messageAttachment(a.id)}
                               key={a.id}
                               href={a.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
                               className="relative block w-[180px] shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-white/10"
                             >
-                              {/* eslint-disable-next-line @next/next/no-img-element -- presigned S3 URL, not a static/local asset next/image can optimize */}
-                              <img src={a.thumbnail_url} alt={a.filename} className="h-[140px] w-full object-cover" />
+                              <RefreshingImage
+                                src={a.thumbnail_url}
+                                refresh={() => documentAccessService.messageAttachment(a.id, { variant: "thumbnail" })}
+                                alt={a.filename}
+                                className="h-[140px] w-full object-cover"
+                              />
                               <span className="absolute right-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
                                 PDF
                               </span>
@@ -783,13 +792,12 @@ export default function ConversationPane({
                                   {a.filename}
                                 </span>
                               </span>
-                            </a>
+                            </DocumentLink>
                           ) : (
-                            <a
+                            <DocumentLink
+                              access={() => documentAccessService.messageAttachment(a.id)}
                               key={a.id}
                               href={a.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
                               className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] px-3 py-2 hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors"
                             >
                               <FileText size={16} className="shrink-0 text-slate-500 dark:text-slate-400" />
@@ -799,7 +807,7 @@ export default function ConversationPane({
                               <span className="shrink-0 text-[10px] text-slate-400 dark:text-slate-500">
                                 {formatFileSize(a.size_bytes)}
                               </span>
-                            </a>
+                            </DocumentLink>
                           );
                         })}
                       </div>

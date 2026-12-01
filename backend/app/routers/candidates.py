@@ -2,8 +2,8 @@ import os
 import uuid
 import json
 from datetime import datetime
-from typing import Optional
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from typing import Literal, Optional
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from botocore.exceptions import BotoCoreError, ClientError
 from app.config import get_settings
 from app.deps import get_current_user, assert_write_access
@@ -13,7 +13,8 @@ from sqlalchemy import false as sql_false
 from app.database import get_session
 from app.activity_log import record_activity
 from app.dept_scope import get_user_allowed_depts
-from app.s3_storage import get_s3_client, object_key, presigned_get_url
+from app.s3_storage import DocumentAccess, create_document_access, get_s3_client, object_key, presigned_get_url
+from app.document_access import mark_no_store, user_can_see_interview_where
 from app.models.candidate import Candidate
 from app.models.department import Department
 from app.models.interview import Interview
@@ -392,6 +393,39 @@ def delete_candidate(
         message=f"Deleted candidate '{candidate_name}'",
     )
     session.commit()
+
+
+def _can_read_candidate(session: Session, current_user: User, candidate: Candidate) -> bool:
+    """Same visibility as the list endpoint (multi-department aware), plus any candidate who
+    appears on an interview the user can see (avatars render on interview/calendar pages)."""
+    allowed = get_user_allowed_depts(current_user, session)
+    if allowed is None:
+        return True
+    allowed_str = {str(d) for d in allowed}
+    if any(d in allowed_str for d in candidate.get_department_ids_list()):
+        return True
+    return user_can_see_interview_where(session, current_user, Interview.candidate_id == candidate.id)
+
+
+@router.get("/{candidate_id}/avatar/access", response_model=DocumentAccess)
+def get_candidate_avatar_access(
+    candidate_id: uuid.UUID,
+    response: Response,
+    session: Session = Depends(get_session),
+    settings=Depends(get_settings),
+    current_user: User = Depends(get_current_user),
+):
+    """Fresh, short-lived URL for a candidate's photo — used by clients to recover when an
+    `avatar_url` from an earlier response has expired."""
+    mark_no_store(response)
+    candidate = session.get(Candidate, candidate_id)
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+    if not _can_read_candidate(session, current_user, candidate):
+        raise HTTPException(status_code=403, detail="You do not have access to this candidate")
+    if not candidate.avatar_url:
+        raise HTTPException(status_code=404, detail="No photo uploaded for this candidate")
+    return create_document_access(settings, candidate.avatar_url, disposition="inline")
 
 
 @router.post("/{candidate_id}/avatar", response_model=CandidateRead)

@@ -119,6 +119,8 @@ import DateRangeFilter from "@/components/DateRangeFilter";
 import Link from "next/link";
 import { useProfileWeather } from "@/hooks/useProfileWeather";
 import LocationAutocomplete from "@/components/LocationAutocomplete";
+import DocumentLink from "@/components/DocumentLink";
+import { documentAccessService } from "@/lib/services";
 
 // ─── Weather Card (shown in Interview Details modal) ────────
 
@@ -4131,15 +4133,14 @@ export default function InterviewsPage() {
                   </div>
                 )}
                 {!interviewDocFile && existingInterviewDocUrl && (
-                  <a
+                  <DocumentLink
+                    access={() => documentAccessService.interviewDocument(editingId!, { variant: "original" })}
                     href={existingInterviewDocUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 rounded-lg px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors"
                   >
                     <Download size={11} /> Current doc
-                  </a>
+                  </DocumentLink>
                 )}
               </div>
               {uploadProgress.doc > 0 && uploadProgress.doc < 100 && (
@@ -4246,15 +4247,14 @@ export default function InterviewsPage() {
                   </div>
                 )}
                 {!interviewResumeFile && existingInterviewResumeUrl && (
-                  <a
+                  <DocumentLink
+                    access={() => documentAccessService.interviewResume(editingId!)}
                     href={existingInterviewResumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30 rounded-lg px-2.5 py-1 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 transition-colors"
                   >
                     <Download size={11} /> Current resume
-                  </a>
+                  </DocumentLink>
                 )}
               </div>
               {uploadProgress.resume > 0 && uploadProgress.resume < 100 && (
@@ -4617,15 +4617,14 @@ export default function InterviewsPage() {
                                 </a>
                               )}
                               {profile.resume_url && (
-                                <a
+                                <DocumentLink
+                                  access={() => documentAccessService.resumeProfileResume(profile.id)}
                                   href={profile.resume_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
                                   className="text-emerald-500 hover:text-emerald-400 transition-colors"
                                   title="Resume (PDF)"
                                 >
                                   <Eye size={14} />
-                                </a>
+                                </DocumentLink>
                               )}
                             </div>
                           );
@@ -4936,17 +4935,16 @@ export default function InterviewsPage() {
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
                           {detailModal.interview_doc_url ? (
-                            <a
+                            <DocumentLink
+                              access={() => documentAccessService.interviewDocument(detailModal.id)}
                               href={
                                 detailModal.interview_doc_highlighted_url ||
                                 detailModal.interview_doc_url
                               }
-                              target="_blank"
-                              rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-500"
                             >
                               <Download size={13} /> Download
-                            </a>
+                            </DocumentLink>
                           ) : (
                             <span className="text-sm text-slate-400 dark:text-slate-600">
                               Not uploaded
@@ -5006,14 +5004,13 @@ export default function InterviewsPage() {
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
                           {detailModal.resume_url ? (
-                            <a
+                            <DocumentLink
+                              access={() => documentAccessService.interviewResume(detailModal.id)}
                               href={detailModal.resume_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-500"
                             >
                               <Download size={13} /> Download
-                            </a>
+                            </DocumentLink>
                           ) : (
                             <span className="text-sm text-slate-400 dark:text-slate-600">
                               Not uploaded
@@ -5307,15 +5304,14 @@ export default function InterviewsPage() {
               </a>
             )}
             {profilePopover.profile.resume_url && (
-              <a
+              <DocumentLink
+                access={() => documentAccessService.resumeProfileResume(profilePopover.profile.id)}
                 href={profilePopover.profile.resume_url}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 text-xs text-emerald-600 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors break-all"
               >
                 <Eye size={13} className="shrink-0" />
                 Resume (PDF)
-              </a>
+              </DocumentLink>
             )}
           </div>
         </div>

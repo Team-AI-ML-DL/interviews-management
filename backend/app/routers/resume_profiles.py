@@ -1,11 +1,13 @@
 import uuid
 import os
 from datetime import datetime
-from typing import Optional
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from typing import Literal, Optional
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from botocore.exceptions import BotoCoreError, ClientError
 from app.config import get_settings
-from app.s3_storage import get_s3_client, object_key, presigned_get_url
+from app.s3_storage import DocumentAccess, create_document_access, get_s3_client, object_key, presigned_get_url
+from app.document_access import mark_no_store, user_can_see_interview_where
+from app.models.interview import Interview
 from app.deps import get_current_user, assert_write_access
 from sqlmodel import Session, select
 from app.database import get_session
@@ -174,6 +176,45 @@ def get_resume_profile(profile_id: uuid.UUID, session: Session = Depends(get_ses
     dept = session.get(Department, profile.department_id) if profile.department_id else None
     bd = session.get(BusinessDeveloper, profile.bd_id) if profile.bd_id else None
     return _to_read(profile, dept, bd)
+
+
+def _can_read_resume_profile(session: Session, current_user: User, profile: ResumeProfile) -> bool:
+    """Same visibility as the list endpoint, plus any profile used on an interview the user
+    can see (the interviews and dashboard pages surface those profiles' resumes too)."""
+    if current_user.role == UserRole.TEAM_MEMBER:
+        dept = _team_member_dept(session, current_user)
+        if dept and profile.department_id == dept:
+            return True
+    else:
+        allowed = get_user_allowed_depts(current_user, session)
+        if allowed is None or (profile.department_id and profile.department_id in allowed):
+            return True
+    return user_can_see_interview_where(
+        session, current_user, Interview.resume_profile_id == profile.id
+    )
+
+
+@router.get("/{profile_id}/resume/access", response_model=DocumentAccess)
+def get_resume_access(
+    profile_id: uuid.UUID,
+    response: Response,
+    disposition: Literal["inline", "attachment"] = Query("inline"),
+    session: Session = Depends(get_session),
+    settings=Depends(get_settings),
+    current_user: User = Depends(get_current_user),
+):
+    """Fresh, short-lived URL for this profile's resume PDF. Call on every View/Download click."""
+    mark_no_store(response)
+    profile = session.get(ResumeProfile, profile_id)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Resume profile not found")
+    if not _can_read_resume_profile(session, current_user, profile):
+        raise HTTPException(status_code=403, detail="You do not have access to this resume profile")
+    if not profile.resume_url:
+        raise HTTPException(status_code=404, detail="No resume uploaded for this profile")
+    return create_document_access(
+        settings, profile.resume_url, filename=f"{profile.name} resume.pdf", disposition=disposition
+    )
 
 
 @router.post("/{profile_id}/resume", response_model=ResumeProfileRead)

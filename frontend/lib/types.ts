@@ -697,6 +697,16 @@ export interface InterviewFormData {
 }
 
 /** Superadmin: POST /api/v1/admin/backup/ */
+/** Fresh, short-lived S3 URL from a `.../access` endpoint. Use it immediately — never store it. */
+export interface DocumentAccess {
+  url: string;
+  expires_in: number;
+  expires_at: string;
+  filename?: string | null;
+}
+
+export type DocumentDisposition = "inline" | "attachment";
+
 export interface DatabaseBackupResult {
   bucket: string;
   s3_key: string;
