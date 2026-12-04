@@ -172,7 +172,7 @@ def _build_lead_list_item(
 
 def _lead_bucket(outcome: str) -> str:
     o = (outcome or "").lower()
-    if o in ("active", "in_pipeline"):
+    if o in ("active", "in_pipeline", "paused"):
         return "pipeline"
     if o in ("unresponsive", "dead", "dropped", "rejected", "closed"):
         return "terminal"

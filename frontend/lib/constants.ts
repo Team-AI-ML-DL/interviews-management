@@ -45,6 +45,7 @@ export const CHART_COLORS = [
  * - closed: success (won / job closed)
  * - converted: progress toward success (not terminal yet)
  * - dropped: stopped; could not continue
+ * - paused: on hold; expected to resume
  */
 export const STATUS_COLORS: Record<string, { bg: string; text: string; dot: string }> = {
   /** Distinct from blue “upcoming / in play”; reads as a milestone toward success. */
@@ -58,6 +59,11 @@ export const STATUS_COLORS: Record<string, { bg: string; text: string; dot: stri
     bg: "bg-amber-500/15",
     text: "text-amber-800 dark:text-amber-300",
     dot: "bg-amber-500",
+  },
+  paused: {
+    bg: "bg-sky-500/15",
+    text: "text-sky-800 dark:text-sky-300",
+    dot: "bg-sky-400",
   },
   closed: {
     bg: "bg-emerald-500/15",
@@ -75,6 +81,7 @@ export const LEAD_STAT_CARD_GRADIENT = {
   converted: "bg-gradient-to-br from-violet-500 to-fuchsia-600",
   rejected: "bg-gradient-to-br from-rose-500 to-red-700",
   dropped: "bg-gradient-to-br from-amber-500 to-orange-600",
+  paused: "bg-gradient-to-br from-sky-400 to-slate-500",
   /** Success */
   closed: "bg-gradient-to-br from-emerald-500 to-green-600",
   /** Closed + Active (won) */

@@ -184,6 +184,7 @@ const EMPTY_STATS: LeadListStats = {
 /** Same slugs as PATCH /interviews/thread/:id/lead (lead_thread_utils.ALLOWED_LEAD_OUTCOMES). */
 const LEAD_OUTCOME_OPTIONS: { value: string; label: string }[] = [
   { value: "active", label: "Active" },
+  { value: "paused", label: "Paused" },
   { value: "unresponsive", label: "Unresponsive" },
   { value: "dropped", label: "Dropped" },
   { value: "dead", label: "Dead" },

@@ -25,7 +25,8 @@ UNRESPONSIVE_TO_DEAD_DAYS = 30
 
 # Overrides that mean the lead is definitively closed — exclude from notifications.
 # "unresponsive" is NOT here; explicit unresponsive leads are handled in category 1.
-_TERMINAL_OVERRIDES = frozenset({"dropped", "dead", "rejected", "closed"})
+# "paused" is excluded too: a paused lead is on hold, not awaiting a reply.
+_TERMINAL_OVERRIDES = frozenset({"dropped", "dead", "rejected", "closed", "paused"})
 
 
 @dataclass

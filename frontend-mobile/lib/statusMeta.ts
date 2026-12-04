@@ -11,6 +11,7 @@ const RED: BadgeStyle = { bg: "#ef444426", color: "#dc2626", dot: "#f87171" };
 const EMERALD: BadgeStyle = { bg: "#10b98126", color: "#047857", dot: "#10b981" };
 const ROSE: BadgeStyle = { bg: "#f43f5e26", color: "#be123c", dot: "#f43f5e" };
 const STONE: BadgeStyle = { bg: "#78716c26", color: "#57534e", dot: "#a8a29e" };
+const SKY: BadgeStyle = { bg: "#0ea5e926", color: "#0369a1", dot: "#38bdf8" };
 const VIOLET: BadgeStyle = { bg: "#8b5cf626", color: "#7c3aed", dot: "#d946ef" };
 
 export function prettify(value: string | null | undefined): string {
@@ -40,6 +41,7 @@ export function interviewStatusBadge(
   else if (lower.includes("converted") || lower.includes("progressed")) style = VIOLET;
   else if (lower.includes("rejected")) style = RED;
   else if (lower.includes("dropped")) style = AMBER;
+  else if (lower.includes("paused")) style = SKY;
   else if (lower.includes("closed")) {
     const sub = (closedSubStatus || "").toLowerCase();
     if (sub === "lost") {
@@ -71,6 +73,7 @@ export function leadOutcomeStyle(
   if (o === "unresponsive") return AMBER;
   if (o === "rejected") return RED;
   if (o === "dropped") return AMBER;
+  if (o === "paused") return SKY;
   if (o === "closed") {
     if ((closedSubStatus || "").toLowerCase() === "lost") return ROSE;
     return EMERALD;

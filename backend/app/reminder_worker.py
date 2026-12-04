@@ -142,7 +142,7 @@ def _process_due_reminders(settings: Settings) -> None:
 
             status = compute_status(interview.status, interview.interview_date, interview.created_at).lower()
             # Skip clearly resolved/non-reminder statuses only.
-            if any(x in status for x in ("converted", "rejected", "dropped", "closed", "dead")):
+            if any(x in status for x in ("converted", "rejected", "dropped", "closed", "dead", "paused")):
                 continue
 
             interview_at_utc = _pkt_to_utc(interview)

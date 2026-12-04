@@ -826,6 +826,7 @@ function getPipelinePopoverLayout(rect: DOMRect) {
 
 const LEAD_OUTCOME_OPTIONS: { value: string; label: string }[] = [
   { value: "active", label: "Active" },
+  { value: "paused", label: "Paused" },
   { value: "unresponsive", label: "Unresponsive" },
   { value: "dropped", label: "Dropped" },
   { value: "dead", label: "Dead" },
@@ -2438,6 +2439,7 @@ export default function InterviewsPage() {
     ClosedActive: 0,
     ClosedLost: 0,
     Dropped: 0,
+    Paused: 0,
   };
 
   filtered.forEach((i) => {
@@ -2456,6 +2458,7 @@ export default function InterviewsPage() {
       }
     }
     else if (label.includes("dropped")) statusCounts.Dropped++;
+    else if (label.includes("paused")) statusCounts.Paused++;
   });
 
   // Legit = total − dropped (same "Dropped" definition as the stat card below).
@@ -2711,6 +2714,7 @@ export default function InterviewsPage() {
                 <option value="Closed:active">Closed · Active</option>
                 <option value="Closed:lost">Closed · Lost</option>
                 <option value="Dropped">Dropped</option>
+                <option value="Paused">Paused</option>
               </select>
               {!isTeamMember && (
                 <CandidateFilterMenu
@@ -3378,6 +3382,7 @@ export default function InterviewsPage() {
                             <option value="Closed:active">Closed · Active</option>
                             <option value="Closed:lost">Closed · Lost</option>
                             <option value="Dropped">Dropped</option>
+                            <option value="Paused">Paused</option>
                             <option value="Rejected">Rejected</option>
                           </select>
                         ) : (
@@ -3963,6 +3968,7 @@ export default function InterviewsPage() {
                     "Converted",
                     "Closed",
                     "Dropped",
+                    "Paused",
                     "Rejected",
                   ] as const
                 ).map((val) => {
@@ -4053,7 +4059,9 @@ export default function InterviewsPage() {
                 round moved the candidate forward. Use{" "}
                 <span className="font-medium">Closed</span> when the position
                 was filled, <span className="font-medium">Dropped</span> when
-                the candidate withdrew or the opportunity ended. Only{" "}
+                the candidate withdrew or the opportunity ended,{" "}
+                <span className="font-medium">Paused</span> when the process is
+                on hold (the lead shows as Paused too). Only{" "}
                 <span className="font-medium">Dead</span> is set at the lead
                 level only.
               </p>

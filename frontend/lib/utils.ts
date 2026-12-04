@@ -187,6 +187,7 @@ export function getLeadOutcomeBadgeStyle(outcome: string | null | undefined, clo
   }
   if (o === "rejected") return STATUS_COLORS.rejected;
   if (o === "dropped") return STATUS_COLORS.dropped;
+  if (o === "paused") return STATUS_COLORS.paused;
   if (o === "closed") {
     const sub = (closedSubStatus || "").toLowerCase();
     if (sub === "lost") {
@@ -223,6 +224,9 @@ export function getLeadOutcomeSelectShellClass(
   }
   if (o === "rejected") {
     return `border-red-500/40 bg-red-500/[0.08] text-red-950 dark:text-red-100 ${f} focus:border-red-500/55 focus:ring-red-500/25`;
+  }
+  if (o === "paused") {
+    return `border-sky-500/40 bg-sky-500/[0.08] text-sky-950 dark:text-sky-100 ${f} focus:border-sky-500/55 focus:ring-sky-500/25`;
   }
   if (o === "dropped") {
     return `border-amber-500/40 bg-amber-500/[0.08] text-amber-950 dark:text-amber-100 ${f} focus:border-amber-500/55 focus:ring-amber-500/25`;
@@ -263,6 +267,7 @@ export function getStatusStyle(status: string | null | undefined, closedSubStatu
   if (label.includes("converted") || label.includes("progressed")) return STATUS_COLORS.converted;
   if (label.includes("rejected")) return STATUS_COLORS.rejected;
   if (label.includes("dropped")) return STATUS_COLORS.dropped;
+  if (label.includes("paused")) return STATUS_COLORS.paused;
   if (label.includes("closed")) {
     const sub = (closedSubStatus || "").toLowerCase();
     if (sub === "lost") {
@@ -288,6 +293,7 @@ export function getStatusEmoji(status: string | null | undefined, closedSubStatu
   if (label.includes("converted") || label.includes("progressed")) return "😄";
   if (label.includes("rejected")) return "😞";
   if (label.includes("dropped")) return "🙁";
+  if (label.includes("paused")) return "⏸️";
   if (label.includes("closed")) {
     const sub = (closedSubStatus || "").toLowerCase();
     if (sub === "lost") return "😔";
@@ -306,6 +312,7 @@ export function getLeadOutcomeEmoji(outcome: string | null | undefined, closedSu
   if (o === "unresponsive") return "😐";
   if (o === "rejected") return "😞";
   if (o === "dropped") return "🙁";
+  if (o === "paused") return "⏸️";
   if (o === "closed") {
     const sub = (closedSubStatus || "").toLowerCase();
     if (sub === "lost") return "😔";

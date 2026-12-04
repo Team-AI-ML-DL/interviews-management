@@ -16,6 +16,7 @@ const AUTO_OUTCOME = "__auto__";
 const OUTCOME_OPTIONS = [
   { label: "Auto (from interviews)", value: AUTO_OUTCOME },
   { label: "Active", value: "active" },
+  { label: "Paused", value: "paused" },
   { label: "Unresponsive", value: "unresponsive" },
   { label: "Dropped", value: "dropped" },
   { label: "Dead", value: "dead" },
