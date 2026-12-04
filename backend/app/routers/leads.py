@@ -267,7 +267,7 @@ def _sort_merged_leads(
 
 def _compute_lead_stats(items: list[LeadListItem]) -> LeadListStats:
     pipeline = terminal = other = active = converted = 0
-    rejected = dropped = closed = dead = 0
+    rejected = dropped = paused = closed = dead = 0
     closed_won = closed_lost = 0
     for l in items:
         b = _lead_bucket(l.lead_outcome)
@@ -288,6 +288,8 @@ def _compute_lead_stats(items: list[LeadListItem]) -> LeadListStats:
             rejected += 1
         elif o == "dropped":
             dropped += 1
+        elif o == "paused":
+            paused += 1
         elif o == "closed":
             closed += 1
             sub = (l.closed_sub_status or "").lower()
@@ -306,6 +308,7 @@ def _compute_lead_stats(items: list[LeadListItem]) -> LeadListStats:
         other=other,
         rejected=rejected,
         dropped=dropped,
+        paused=paused,
         closed=closed,
         closed_won=closed_won,
         closed_lost=closed_lost,

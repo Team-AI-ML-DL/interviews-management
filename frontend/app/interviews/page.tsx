@@ -2626,6 +2626,7 @@ export default function InterviewsPage() {
               { title: "Unresponsed", value: statusCounts.Unresponsed, emoji: "😐", color: "text-amber-700 dark:text-amber-300", bg: "bg-amber-500/10 dark:bg-amber-500/20" },
               { title: "Dead", value: statusCounts.Dead, emoji: "💀", color: "text-stone-700 dark:text-stone-300", bg: "bg-stone-500/10 dark:bg-stone-500/20" },
               { title: "Total + Dropped", value: filtered.length, emoji: "😀", color: "text-indigo-700 dark:text-indigo-300", bg: "bg-indigo-500/10 dark:bg-indigo-500/20" },
+              { title: "Paused", value: statusCounts.Paused, emoji: "⏸️", color: "text-sky-700 dark:text-sky-300", bg: "bg-sky-500/10 dark:bg-sky-500/20" },
               { title: "Dropped", value: statusCounts.Dropped, emoji: "🙁", color: "text-amber-700 dark:text-amber-300", bg: "bg-amber-500/10 dark:bg-amber-500/20" },
             ].map((s, i) => (
               <div key={i} className={`flex items-center gap-2.5 px-3 py-2.5 min-w-0 rounded-xl transition-all duration-200 hover:scale-[1.02] ${s.bg}`}>

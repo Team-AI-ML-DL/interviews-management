@@ -175,6 +175,7 @@ const EMPTY_STATS: LeadListStats = {
   other: 0,
   rejected: 0,
   dropped: 0,
+  paused: 0,
   closed: 0,
   closed_won: 0,
   closed_lost: 0,
@@ -1002,6 +1003,7 @@ Return "all" for fields the user didn't mention.`;
         {statsExpanded && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 border-t border-slate-200/50 dark:border-white/[0.06] pt-2.5 animate-in fade-in slide-in-from-top-2 duration-200">
             {[
+              { title: "Paused", value: displayStats.paused, emoji: "⏸️", color: "text-sky-700 dark:text-sky-300", bg: "bg-sky-500/10 dark:bg-sky-500/20" },
               { title: "Dead", value: displayStats.dead, emoji: "💀", color: "text-stone-700 dark:text-stone-300", bg: "bg-stone-500/10 dark:bg-stone-500/20" },
               { title: "Legit Leads + Dropped", value: total, emoji: "😀", color: "text-indigo-700 dark:text-indigo-300", bg: "bg-indigo-500/10 dark:bg-indigo-500/20" },
             ].map((s, i) => (

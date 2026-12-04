@@ -138,8 +138,8 @@ export default function CalendarPage() {
 
   const [tz, setTz] = useState<string>(INTERVIEW_SCHEDULE_TZ);
 
-  // Google Calendar-style default: open on the current week, not the full month.
-  const [calendarView, setCalendarView] = useState<"week" | "month">("week");
+  // Open on the full month by default; the week view is one click away.
+  const [calendarView, setCalendarView] = useState<"week" | "month">("month");
   const [weekCursor, setWeekCursor] = useState<Date>(() => new Date());
 
   // Clicking a day cell expands it into a full hourly agenda (Engagements + Interviews)

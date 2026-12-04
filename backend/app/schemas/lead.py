@@ -151,6 +151,7 @@ class LeadListStats(BaseModel):
     other: int
     rejected: int
     dropped: int
+    paused: int = 0
     closed: int
     closed_won: int = 0
     closed_lost: int = 0
