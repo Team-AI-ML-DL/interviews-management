@@ -16,7 +16,7 @@ const PAGE_SIZE = 30;
 
 const OUTCOME_OPTIONS: SelectOption[] = [
   { label: "Active", value: "active" },
-  { label: "Paused", value: "paused" },
+  { label: "On Hold", value: "on_hold" },
   { label: "Unresponsive", value: "unresponsive" },
   { label: "Dropped", value: "dropped" },
   { label: "Dead", value: "dead" },

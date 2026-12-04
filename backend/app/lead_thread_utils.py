@@ -16,7 +16,7 @@ from app.status_utils import compute_status, sanitize_status_for_interview_compu
 ALLOWED_LEAD_OUTCOMES = frozenset(
     {
         "active",
-        "paused",
+        "on_hold",
         "unresponsive",
         "dropped",
         "dead",
@@ -28,7 +28,7 @@ ALLOWED_LEAD_OUTCOMES = frozenset(
 # Human-readable labels for API + UI (no "Lead" prefix — status column is already lead context)
 LEAD_STATUS_LABELS: dict[str, str] = {
     "active": "Active",
-    "paused": "Paused",
+    "on_hold": "On Hold",
     "unresponsive": "Unresponsive",
     "dropped": "Dropped",
     "dead": "Dead",
@@ -89,8 +89,8 @@ def _derive_lead_outcome(rows: list[Interview]) -> dict[str, Any]:
         outcome = "dead"
     elif "reject" in raw_lower or (cs and "reject" in cs.lower()):
         outcome = "rejected"
-    elif "pause" in raw_lower or (cs and "pause" in cs.lower()):
-        outcome = "paused"
+    elif "hold" in raw_lower or (cs and "hold" in cs.lower()):
+        outcome = "on_hold"
     elif "drop" in raw_lower or (cs and "drop" in cs.lower()):
         outcome = "dropped"
     elif "close" in raw_lower or (cs and "close" in cs.lower()):

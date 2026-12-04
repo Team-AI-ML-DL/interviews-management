@@ -443,7 +443,7 @@ export interface LeadListStats {
   other: number;
   rejected: number;
   dropped: number;
-  paused: number;
+  on_hold: number;
   closed: number;
   closed_won: number;
   closed_lost: number;

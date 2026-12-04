@@ -18,7 +18,7 @@ const STATUS_OPTIONS = [
   "converted",
   "rejected",
   "dropped",
-  "paused",
+  "on_hold",
   "closed",
   "dead",
 ].map((v) => ({ label: prettify(v), value: v }));

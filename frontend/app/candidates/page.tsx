@@ -19,8 +19,8 @@ function formatMonthLabel(ym: string) {
   return new Date(Number(year), Number(month) - 1, 1).toLocaleDateString("default", { month: "long", year: "numeric" });
 }
 
-const INTERVIEW_STATUS_ORDER = ["Upcoming", "Unresponsed", "Converted", "Rejected", "Dropped", "Paused", "Closed", "Dead"];
-const LEAD_STATUS_ORDER = ["Active", "In pipeline", "Unresponsive", "Rejected", "Dropped", "Paused", "Closed", "Dead"];
+const INTERVIEW_STATUS_ORDER = ["Upcoming", "Unresponsed", "Converted", "Rejected", "Dropped", "On Hold", "Closed", "Dead"];
+const LEAD_STATUS_ORDER = ["Active", "In pipeline", "Unresponsive", "Rejected", "Dropped", "On Hold", "Closed", "Dead"];
 
 function sortedStatusColumns(breakdown: Record<string, number>, order: string[]): [string, number][] {
   const result: [string, number][] = [];

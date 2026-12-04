@@ -41,7 +41,7 @@ export function interviewStatusBadge(
   else if (lower.includes("converted") || lower.includes("progressed")) style = VIOLET;
   else if (lower.includes("rejected")) style = RED;
   else if (lower.includes("dropped")) style = AMBER;
-  else if (lower.includes("paused")) style = SKY;
+  else if (lower.includes("hold")) style = SKY;
   else if (lower.includes("closed")) {
     const sub = (closedSubStatus || "").toLowerCase();
     if (sub === "lost") {
@@ -73,7 +73,7 @@ export function leadOutcomeStyle(
   if (o === "unresponsive") return AMBER;
   if (o === "rejected") return RED;
   if (o === "dropped") return AMBER;
-  if (o === "paused") return SKY;
+  if (o === "on_hold") return SKY;
   if (o === "closed") {
     if ((closedSubStatus || "").toLowerCase() === "lost") return ROSE;
     return EMERALD;

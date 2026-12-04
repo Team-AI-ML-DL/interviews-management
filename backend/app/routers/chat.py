@@ -502,7 +502,7 @@ _TOOLS = [
                     "thread_id": {"type": "string", "description": "UUID of the lead thread"},
                     "outcome": {
                         "type": "string",
-                        "enum": ["active", "paused", "unresponsive", "dropped", "dead", "rejected", "closed"],
+                        "enum": ["active", "on_hold", "unresponsive", "dropped", "dead", "rejected", "closed"],
                     },
                 },
                 "required": ["thread_id", "outcome"],

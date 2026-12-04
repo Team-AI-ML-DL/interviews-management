@@ -826,7 +826,7 @@ function getPipelinePopoverLayout(rect: DOMRect) {
 
 const LEAD_OUTCOME_OPTIONS: { value: string; label: string }[] = [
   { value: "active", label: "Active" },
-  { value: "paused", label: "Paused" },
+  { value: "on_hold", label: "On Hold" },
   { value: "unresponsive", label: "Unresponsive" },
   { value: "dropped", label: "Dropped" },
   { value: "dead", label: "Dead" },
@@ -2439,7 +2439,7 @@ export default function InterviewsPage() {
     ClosedActive: 0,
     ClosedLost: 0,
     Dropped: 0,
-    Paused: 0,
+    OnHold: 0,
   };
 
   filtered.forEach((i) => {
@@ -2458,7 +2458,7 @@ export default function InterviewsPage() {
       }
     }
     else if (label.includes("dropped")) statusCounts.Dropped++;
-    else if (label.includes("paused")) statusCounts.Paused++;
+    else if (label.includes("hold")) statusCounts.OnHold++;
   });
 
   // Legit = total − dropped (same "Dropped" definition as the stat card below).
@@ -2626,7 +2626,7 @@ export default function InterviewsPage() {
               { title: "Unresponsed", value: statusCounts.Unresponsed, emoji: "😐", color: "text-amber-700 dark:text-amber-300", bg: "bg-amber-500/10 dark:bg-amber-500/20" },
               { title: "Dead", value: statusCounts.Dead, emoji: "💀", color: "text-stone-700 dark:text-stone-300", bg: "bg-stone-500/10 dark:bg-stone-500/20" },
               { title: "Total + Dropped", value: filtered.length, emoji: "😀", color: "text-indigo-700 dark:text-indigo-300", bg: "bg-indigo-500/10 dark:bg-indigo-500/20" },
-              { title: "Paused", value: statusCounts.Paused, emoji: "⏸️", color: "text-sky-700 dark:text-sky-300", bg: "bg-sky-500/10 dark:bg-sky-500/20" },
+              { title: "On Hold", value: statusCounts.OnHold, emoji: "⏸️", color: "text-sky-700 dark:text-sky-300", bg: "bg-sky-500/10 dark:bg-sky-500/20" },
               { title: "Dropped", value: statusCounts.Dropped, emoji: "🙁", color: "text-amber-700 dark:text-amber-300", bg: "bg-amber-500/10 dark:bg-amber-500/20" },
             ].map((s, i) => (
               <div key={i} className={`flex items-center gap-2.5 px-3 py-2.5 min-w-0 rounded-xl transition-all duration-200 hover:scale-[1.02] ${s.bg}`}>
@@ -2715,7 +2715,7 @@ export default function InterviewsPage() {
                 <option value="Closed:active">Closed · Active</option>
                 <option value="Closed:lost">Closed · Lost</option>
                 <option value="Dropped">Dropped</option>
-                <option value="Paused">Paused</option>
+                <option value="On Hold">On Hold</option>
               </select>
               {!isTeamMember && (
                 <CandidateFilterMenu
@@ -3383,7 +3383,7 @@ export default function InterviewsPage() {
                             <option value="Closed:active">Closed · Active</option>
                             <option value="Closed:lost">Closed · Lost</option>
                             <option value="Dropped">Dropped</option>
-                            <option value="Paused">Paused</option>
+                            <option value="On Hold">On Hold</option>
                             <option value="Rejected">Rejected</option>
                           </select>
                         ) : (
@@ -3969,7 +3969,7 @@ export default function InterviewsPage() {
                     "Converted",
                     "Closed",
                     "Dropped",
-                    "Paused",
+                    "On Hold",
                     "Rejected",
                   ] as const
                 ).map((val) => {
@@ -4061,8 +4061,8 @@ export default function InterviewsPage() {
                 <span className="font-medium">Closed</span> when the position
                 was filled, <span className="font-medium">Dropped</span> when
                 the candidate withdrew or the opportunity ended,{" "}
-                <span className="font-medium">Paused</span> when the process is
-                on hold (the lead shows as Paused too). Only{" "}
+                <span className="font-medium">On Hold</span> when the process is
+                waiting to resume (the lead shows as On Hold too). Only{" "}
                 <span className="font-medium">Dead</span> is set at the lead
                 level only.
               </p>
